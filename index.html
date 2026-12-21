@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英検S-CBT 2級 リーディングテスト（2026年度第2回）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #d9dde2;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* 公式S-CBT準拠ヘッダー */
+  header {
+    background: #f3f4f6;
+    color: #111827;
+    height: 50px;
+    padding: 0 0 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #cbd5e1;
+    flex-shrink: 0;
+  }
+  .h-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+  }
+  .grade-label {
+    font-size: 19px;
+    font-weight: 500;
+    color: #1f2937;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .exam-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .h-right {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    flex-shrink: 0;
+  }
+  .timer-box {
+    background: #55595c;
+    color: #fff;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .timer-box.urgent { background: #b91c1c; }
+  .timer-num {
+    font-size: 22px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* 上部折りたたみバー（公式の中央▼イメージ） */
+  .top-subbar {
+    height: 22px;
+    background: #e5e7eb;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .subbar-info {
+    position: absolute;
+    left: 14px;
+    font-size: 11.5px;
+    color: #4b5563;
+    font-weight: bold;
+  }
+  .subbar-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #374151;
+    color: #fff;
+    font-size: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* メインワークスペース */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    padding: 8px 0 8px 8px;
+    gap: 0;
+  }
+
+  /* 左側：メイン試験エリア */
+  .main-pane {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .split-body {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  /* 公式準拠：長文側を広く(64%)・設問側をスッキリ(36%)配置 */
+  .split-body.has-passage {
+    grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+  }
+
+  /* 長文パッセージ列 */
+  .passage-col {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid #d1d5db;
+    overflow: hidden;
+    padding: 8px 10px;
+  }
+  .split-body.has-passage .passage-col {
+    display: flex;
+  }
+
+  /* 公式準拠ツールバー：赤ペン / マーカー / 消しゴム ＋ 右端に「全体表示」 */
+  .tool-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+    border: 1px solid #9ca3af;
+    border-radius: 3px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #1f2937;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 86px;
+    justify-content: center;
+  }
+  .tool-btn:hover { background: linear-gradient(180deg, #f9fafb 0%, #d1d5db 100%); }
+  .tool-btn.active-red { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .tool-btn.active-marker { background: #fef9c3; border-color: #ca8a04; color: #854d0e; }
+  .tool-btn.active-eraser { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+  .tool-btn.wide-btn {
+    margin-left: auto;
+    background: #fff;
+    border: 1px solid #9ca3af;
+    padding: 4px 18px;
+    color: #111827;
+  }
+  .icon-pen { color: #dc2626; font-size: 14px; }
+  .icon-marker { color: #eab308; font-size: 14px; }
+  .icon-eraser { color: #64748b; font-size: 14px; }
+
+  /* 長文枠（公式の白い外枠＋大きめの読みやすい文字） */
+  .passage-frame {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #9ca3af;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .passage-scroll {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    padding: 18px 22px 26px 22px;
+    font-family: Georgia, "Times New Roman", "Yu Mincho", serif;
+    font-size: 16.5px;
+    line-height: 1.72;
+    color: #111827;
+    user-select: text;
+    overflow-wrap: break-word;
+  }
+  .passage-scroll.email-style {
+    font-family: Arial, "Meiryo", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  /* マーカーの透明度を文字がくっきり見えるよう multiply 合成にする */
+  #drawCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 5;
+    mix-blend-mode: multiply;
+  }
+  #drawCanvas.drawing-mode {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+  .passage-title {
+    font-size: 1.45em;
+    font-style: italic;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 14px;
+    color: #111827;
+  }
+  .passage-scroll p {
+    margin-bottom: 12px;
+    text-indent: 1.4em;
+  }
+  .email-header-box {
+    border-bottom: 1px solid #9ca3af;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .email-header-box div {
+    margin-bottom: 3px;
+  }
+  .email-body p {
+    text-indent: 0;
+    margin-bottom: 10px;
+  }
+  .blank-mark {
+    font-weight: bold;
+    padding: 0 3px;
+  }
+  .blank-mark.current-blank {
+    background: #fef08a;
+    border-radius: 2px;
+  }
+
+  /* 右側（または大問1の全幅）：設問・選択肢エリア */
+  .question-col {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 16px;
+    background: #fff;
+    position: relative;
+  }
+  .q-top-nav {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .q-bottom-nav {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 14px;
+    flex-shrink: 0;
+  }
+  .scbt-small-btn {
+    background: #fff;
+    border: 1px solid #6b7280;
+    border-radius: 2px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    font-weight: bold;
+    color: #111827;
+    cursor: pointer;
+  }
+  .scbt-small-btn:hover:not(:disabled) { background: #f3f4f6; }
+  .scbt-small-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .q-inner {
+    width: 100%;
+    max-width: 100%;
+  }
+  .split-body:not(.has-passage) .q-inner {
+    max-width: 780px;
+    margin: 26px auto 0 auto;
+  }
+  .q-stem-line {
+    font-family: Arial, "Meiryo", sans-serif;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: #111827;
+    margin-bottom: 16px;
+    white-space: pre-line;
+    user-select: text;
+  }
+  .q-num-inline {
+    margin-right: 6px;
+    font-weight: bold;
+  }
+
+  /* 公式S-CBT体験版と同じ選択肢ボックス（四角い番号ボックス＋右にテキスト） */
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .choice-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .choice-num-box {
+    width: 58px;
+    height: 30px;
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: #1f2937;
+    flex-shrink: 0;
+  }
+  .choice-row:hover .choice-num-box {
+    border-color: #4b5563;
+    background: #e5e7eb;
+  }
+  .choice-row.selected .choice-num-box {
+    background: #6b7280;
+    border-color: #4b5563;
+    color: #fff;
+  }
+  .choice-text {
+    flex: 1;
+    min-width: 0;
+    font-family: Arial, "Meiryo", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.45;
+    padding-top: 4px;
+    color: #111827;
+    overflow-wrap: break-word;
+  }
+
+  /* 公式の「□ あとで見直す」（チェック時は青い☑） */
+  .flag-row {
+    margin-top: 18px;
+  }
+  .review-flag-btn {
+    background: transparent;
+    border: none;
+    color: #1f2937;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .flag-checkbox {
+    width: 22px;
+    height: 22px;
+    border: 1px solid #6b7280;
+    border-radius: 3px;
+    background: #fff;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+  }
+  .review-flag-btn.flagged .flag-checkbox {
+    background: #0284c7;
+    border-color: #0369a1;
+  }
+
+  /* 右端「あなたの解答」開閉ハンドル（公式の丸い◀ボタン） */
+  .drawer-handle-strip {
+    width: 20px;
+    background: #8e9299;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .drawer-handle-strip:hover { background: #73777e; }
+  .handle-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #1f2937;
+    color: #fff;
+    font-size: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 右側サイドバー：あなたの解答（公式画像3枚目準拠・開閉式・直接解答可） */
+  .answer-sidebar {
+    width: 265px;
+    min-height: 0;
+    background: #9ca0a6;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: width 0.18s ease;
+    border-left: 1px solid #6b7280;
+  }
+  .answer-sidebar.closed {
+    width: 0;
+    border-left: none;
+  }
+  .sidebar-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 8px 12px 6px 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .sidebar-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 6px 6px 6px;
+  }
+  .part-block {
+    background: #a9adb3;
+    border-radius: 4px;
+    padding: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    gap: 5px;
+  }
+  .part-badge {
+    width: 20px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+  }
+  .part-badge span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d1d5db;
+    color: #374151;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .part-rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ans-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: #d1d5db;
+    cursor: pointer;
+  }
+  .ans-row.current {
+    background: #9ca3af;
+    box-shadow: inset 0 0 0 1px #374151;
+  }
+  .ans-qno {
+    width: 34px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1f2937;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .ans-flag-cell {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #9ca3af;
+    border-radius: 2px;
+    background: #f9fafb;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .ans-flag-cell.checked {
+    background: #0284c7;
+    border-color: #0369a1;
+  }
+  .ans-nums {
+    display: flex;
+    gap: 3px;
+    flex: 1;
+  }
+  .mini-num {
+    flex: 1;
+    height: 20px;
+    border: 1px solid #9ca3af;
+    border-radius: 2px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: bold;
+    color: #374151;
+    background: #f9fafb;
+    cursor: pointer;
+  }
+  .mini-num:hover { background: #e5e7eb; }
+  .mini-num.picked {
+    background: #55595c;
+    border-color: #374151;
+    color: #fff;
+  }
+
+  .sidebar-footer {
+    padding: 8px;
+    background: #8e9299;
+    border-top: 1px solid #6b7280;
+    flex-shrink: 0;
+  }
+  .btn-finish-scbt {
+    width: 100%;
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    color: #fff;
+    border: 1px solid #991b1b;
+    border-radius: 3px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-finish-scbt:hover { background: #b91c1c; }
+
+  /* 公式の「全体表示」ポップアップモーダル（暗幕＋中央の白い長文＋右上×ボタン） */
+  .wide-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 900;
+    padding: 24px;
+  }
+  .wide-modal {
+    width: min(860px, 92vw);
+    max-height: 86vh;
+    background: #d1d5db;
+    border-radius: 4px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 6px;
+  }
+  .wide-modal-head {
+    display: flex;
+    justify-content: flex-end;
+    padding: 2px 2px 6px 2px;
+  }
+  .wide-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    border: 1px solid #9ca3af;
+    background: #f9fafb;
+    color: #374151;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .wide-close-btn:hover { background: #e5e7eb; }
+  .wide-modal-body {
+    background: #fff;
+    border: 1px solid #9ca3af;
+    padding: 22px 28px;
+    overflow-y: auto;
+    font-family: Georgia, "Times New Roman", "Yu Mincho", serif;
+    font-size: 17px;
+    line-height: 1.75;
+    color: #111827;
+    user-select: text;
+  }
+  .wide-modal-body.email-style {
+    font-family: Arial, "Meiryo", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wide-modal-body p { margin-bottom: 12px; text-indent: 1.4em; }
+  .wide-modal-body.email-style .email-body p { text-indent: 0; }
+
+  /* 開始画面・終了確認・採点結果モーダル */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    padding: 16px;
+  }
+  .modal {
+    background: #fff;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid #94a3b8;
+    overflow: hidden;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    background: #1e4273;
+    color: #fff;
+    padding: 11px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .time-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .time-select {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+  }
+  .custom-time-box { display: none; align-items: center; gap: 6px; }
+  .custom-time-input { width: 74px; padding: 5px 8px; border: 1px solid #64748b; border-radius: 4px; text-align: right; }
+  .btn-start {
+    width: 100%;
+    background: #e86c00;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 15.5px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-start:hover { background: #cf5e00; }
+
+  .dialog-btns {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .dlg-btn {
+    min-width: 110px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #64748b;
+    background: #fff;
+    color: #0f172a;
+  }
+  .dlg-btn.primary { background: #1e4273; color: #fff; border-color: #1e4273; }
+
+  /* 採点結果画面 */
+  .res-summary { background: #eef4fb; border: 1px solid #b8d0eb; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
+  .res-score { font-size: 22px; font-weight: bold; color: #153156; text-align: center; margin-bottom: 12px; }
+  .res-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; font-size: 13.5px; }
+  .res-card { background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #cbd5e1; }
+  .res-rate { display: block; font-size: 17px; font-weight: bold; color: #1d4ed8; margin-top: 3px; }
+  .res-actions { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { background: #fff; border: 1px solid #64748b; padding: 6px 12px; border-radius: 4px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+  .print-btn {
+    margin-left: auto;
+    background: #1e4273;
+    color: #fff;
+    border: 1px solid #153156;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #153156; }
+  .rev { border: 1px solid #cbd5e1; border-radius: 4px; padding: 12px 14px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; user-select: text; break-inside: avoid; }
+  .rev.ok { border-left: 5px solid #16a34a; }
+  .rev.ng { border-left: 5px solid #dc2626; }
+  .exp-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 4px; margin-top: 8px; }
+  .trans-details { margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 9px 12px; background: #f8fafc; }
+  .trans-details summary { font-weight: bold; color: #153156; cursor: pointer; }
+  .trans-body { margin-top: 10px; font-size: 13.5px; line-height: 1.75; border-top: 1px solid #e2e8f0; padding-top: 8px; user-select: text; }
+
+  /* 印刷用スタイル */
+  @media print {
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    header, .top-subbar, .workspace, .wide-overlay, #startScreen, #confirmDialog { display: none !important; }
+    #resultScreen { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+    #resultScreen .modal { max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+    #resultScreen .modal-body { overflow: visible !important; padding: 0 !important; }
+    .res-actions, .btn-start { display: none !important; }
+    .trans-details { border: 1px solid #999 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 開始画面 -->
+<div id="startScreen" class="overlay">
+  <div class="modal">
+    <div class="modal-head">英検S-CBT体験版 2級 リーディングテスト（2026年度第2回）</div>
+    <div class="modal-body">
+      <p>2026年度第2回実用英語技能検定（2026年10月4日実施）の2級リーディング全31問を、公式S-CBT体験版に近い画面・操作性で演習できます。</p>
+      <div class="info-box">
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">出題構成（全31問）</div>
+        <ul style="margin-left:18px;margin-bottom:12px;">
+          <li><strong>大問1（(1)〜(17)）</strong>：短文の語句空所補充（17問）</li>
+          <li><strong>大問2（(18)〜(23)）</strong>：長文の語句空所補充（2パッセージ・6問）</li>
+          <li><strong>大問3（(24)〜(31)）</strong>：長文の内容一致選択（2パッセージ・8問）</li>
+        </ul>
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">試験時間の設定</div>
+        <div class="time-setting-row">
+          <select id="timeSelect" class="time-select" onchange="onTimeSelectChange()">
+            <option value="35">35分</option>
+            <option value="45" selected>45分</option>
+            <option value="55">55分</option>
+            <option value="custom">自分で時間を設定する</option>
+            <option value="0">時間制限なし</option>
+          </select>
+          <div id="customTimeBox" class="custom-time-box">
+            <input type="number" id="customMinutes" class="custom-time-input" min="1" max="180" value="40">
+            <span>分</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-start" onclick="startExam()">開始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 公式風「全体表示」ポップアップモーダル -->
+<div id="wideOverlay" class="wide-overlay" onclick="if(event.target===this) closeWideModal();">
+  <div class="wide-modal">
+    <div class="wide-modal-head">
+      <button type="button" class="wide-close-btn" onclick="closeWideModal()" title="閉じる">×</button>
+    </div>
+    <div class="wide-modal-body" id="wideModalBody"></div>
+  </div>
+</div>
+
+<!-- 公式風2段階終了確認ダイアログ -->
+<div id="confirmDialog" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">筆記試験（リーディングテスト）の終了</div>
+    <div class="modal-body" id="confirmDialogBody"></div>
+  </div>
+</div>
+
+<!-- 採点結果画面（印刷対応） -->
+<div id="resultScreen" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-head">2級 リーディングテスト 採点結果・解説（2026年度第2回）</div>
+    <div class="modal-body">
+      <div class="res-summary">
+        <div class="res-score" id="resSum"></div>
+        <div class="res-breakdown" id="resBreak"></div>
+      </div>
+      <details class="trans-details" open>
+        <summary>📖 大問2・大問3 長文パッセージ全文の日本語訳</summary>
+        <div class="trans-body" id="passageTransBox"></div>
+      </details>
+      <div class="res-actions">
+        <button type="button" class="filter-btn" onclick="renderReview('all')">すべて表示（31問）</button>
+        <button type="button" class="filter-btn" onclick="renderReview('wrong')" style="border-color:#dc2626;color:#dc2626;">不正解・未解答のみ</button>
+        <button type="button" class="filter-btn" onclick="renderReview('flagged')" style="border-color:#0284c7;color:#0284c7;">あとで見直すのみ</button>
+        <button type="button" class="print-btn" onclick="printResults()">🖨 解答・解説を印刷する</button>
+      </div>
+      <div id="resList"></div>
+      <button type="button" class="btn-start" onclick="location.reload()">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="h-left">
+    <span class="grade-label">Grade 2</span>
+    <span class="exam-title">筆記試験（リーディングテスト）</span>
+  </div>
+  <div class="h-right">
+    <div id="timerBox" class="timer-box">
+      <span>◷</span>
+      <span id="timerLabel">筆記試験 残り時間</span>
+      <span id="timerNum" class="timer-num">45:00</span>
+    </div>
+  </div>
+</header>
+
+<div class="top-subbar">
+  <span class="subbar-info" id="secTag">大問1（短文の語句空所補充）</span>
+  <span class="subbar-dot">▼</span>
+</div>
+
+<!-- メイン画面 -->
+<div class="workspace">
+  <section class="main-pane">
+    <div class="split-body" id="splitBody">
+      <!-- 左側：長文パッセージ＋メモツール -->
+      <div class="passage-col" id="passageCol">
+        <div class="tool-bar">
+          <button type="button" class="tool-btn" id="btnRedPen" onclick="setTool('red')"><span class="icon-pen">✎</span>赤ペン</button>
+          <button type="button" class="tool-btn" id="btnMarker" onclick="setTool('marker')"><span class="icon-marker">🖍</span>マーカー</button>
+          <button type="button" class="tool-btn" id="btnEraser" onclick="setTool('eraser')"><span class="icon-eraser">▭</span>消しゴム</button>
+          <button type="button" class="tool-btn wide-btn" onclick="openWideModal()">全体表示</button>
+        </div>
+        <div class="passage-frame">
+          <div class="passage-scroll" id="passageScroll">
+            <div id="passageInner"></div>
+            <canvas id="drawCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側（大問1は全幅）：設問・選択肢・前後ボタン -->
+      <div class="question-col" id="questionCol">
+        <div class="q-top-nav">
+          <button type="button" class="scbt-small-btn" id="btnPrevTop" onclick="goPrev()">▲ 前の問題へ</button>
+        </div>
+        <div class="q-inner">
+          <div class="q-stem-line" id="qStemLine"></div>
+          <div class="choices-list" id="choicesList"></div>
+          <div class="flag-row">
+            <button type="button" class="review-flag-btn" id="flagBtn" onclick="toggleFlag()">
+              <span class="flag-checkbox" id="flagCheckbox"></span>
+              <span>あとで見直す</span>
+            </button>
+          </div>
+        </div>
+        <div class="q-bottom-nav">
+          <button type="button" class="scbt-small-btn" id="btnNextBottom" onclick="goNext()">次の問題へ ▼</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右端：開閉ハンドル（公式の◀） -->
+  <div class="drawer-handle-strip" onclick="toggleDrawer()" title="あなたの解答を表示/非表示">
+    <span class="handle-circle" id="drawerArrow">◀</span>
+  </div>
+
+  <!-- 右サイドバー：あなたの解答（初期状態は閉じている公式風。矢印でいつでも開閉） -->
+  <aside class="answer-sidebar closed" id="answerSidebar">
+    <div class="sidebar-title">あなたの解答</div>
+    <div class="sidebar-list" id="sidebarList"></div>
+    <div class="sidebar-footer">
+      <button type="button" class="btn-finish-scbt" onclick="openConfirmStep1()">筆記試験を終了して試験終了</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+var PASSAGES = {
+  p2a: {
+    secLabel: "大問2 A（長文の語句空所補充）",
+    isEmail: false,
+    html: '<div class="passage-title">A New Service on the Mountain</div>' +
+      '<p>In the early 2020s, the Tanzanian government installed high-speed Internet access points on Mount Kilimanjaro for people to use. The first one was set up at Horombo Huts, high on the mountain\'s slopes. Later, more access points were placed along the climbing route. This made it easier for climbers to contact their guides and request rescue in case of emergencies. It also enabled mountain workers to communicate about navigation and to <span class="blank-mark" id="bm-18">( 18 )</span>. This can prepare them for sudden changes on the mountain, ensuring their safety.</p>' +
+      '<p>Another purpose of making the Internet available on Mount Kilimanjaro was to boost the tourism industry. Mount Kilimanjaro has long been a popular tourist destination, attracting many visitors from around the world. Tourists can now post pictures and videos during their climb. <span class="blank-mark" id="bm-19">( 19 )</span>, they can share their experiences in real time and show the challenges they had on the mountain. Fortunately for tourists, Internet access on Mount Kilimanjaro has now been expanded all the way to its summit.</p>' +
+      '<p>However, not everyone was happy. Some critics said the government was giving more attention to tourists. Many rural communities in Tanzania <span class="blank-mark" id="bm-20">( 20 )</span>. Therefore, there were criticisms that the resources should be used more to improve communication services for local residents. On the other hand, some people welcomed the new service for its safety benefits and emergency communication on the mountain. In short, the project has caused debate, but it has also changed how people stay safe while climbing Mount Kilimanjaro and how they share their journeys in real time.</p>',
+    ja: '<strong>【大問2 A：A New Service on the Mountain（山での新しいサービス）】</strong><br>' +
+      '2020年代初頭、タンザニア政府はキリマンジャロ山に人々が利用できる高速インターネットのアクセスポイントを設置した。最初のものは山の中腹の高い位置にあるホロンボハットに設置された。その後、登山ルートに沿ってさらに多くのアクセスポイントが配置された。これにより、登山者はガイドに連絡したり、緊急時に救助を要請したりすることが容易になった。また、山の作業員がルートについて連絡を取り合ったり、【(18) 現在の天気を確認したり】することも可能になった。これにより山の急な変化に備え、安全を確保することができる。<br>' +
+      'キリマンジャロ山でインターネットを利用可能にしたもう一つの目的は、観光産業を活性化させることであった。キリマンジャロ山は長年人気の観光地であり、世界中から多くの訪問者を惹きつけてきた。観光客は今では登山中に写真や動画を投稿することができる。【(19) そうすることで】、自分の体験をリアルタイムで共有し、山で直面した困難を見せることができる。観光客にとって幸運なことに、キリマンジャロ山のインターネット接続は今や山頂まで拡大されている。<br>' +
+      'しかし、誰もが喜んでいるわけではない。一部の批評家は、政府は観光客ばかりを重視していると述べた。タンザニアの多くの農村地域は【(20) 依然として信頼できるインターネット接続が不足している】。そのため、資源は地元住民向けの通信サービスを改善するためにもっと使われるべきだという批判があった。一方で、安全面での利点や山での緊急連絡のためにこの新しいサービスを歓迎する人々もいた。要するに、このプロジェクトは議論を引き起こしたが、キリマンジャロ登山中に人々が安全を保つ方法や、旅の様子をリアルタイムで共有する方法も変えたのである。'
+  },
+  p2b: {
+    secLabel: "大問2 B（長文の語句空所補充）",
+    isEmail: false,
+    html: '<div class="passage-title">Bats</div>' +
+      '<p>Bats play an important role both for the natural environment and people\'s lives. They eat many insects, such as flies and moths, that harm plants. Since one bat can eat thousands of insects a night, farmers can reduce the amount of chemicals they use on their crops. In addition, bats help many plants grow by <span class="blank-mark" id="bm-21">( 21 )</span>. This allows new plants to start growing far from the parent plant. Unfortunately, bat populations are falling across the globe. If the number continues to decline, a serious problem might occur for the environment and food production.</p>' +
+      '<p>In some parts of North America, many bats are dying from a disease called white-nose syndrome. The name comes from white marks on the faces or wings of sleeping bats. It spreads in the caves and tunnels where bats sleep for the winter. The disease wakes up the bats from their winter sleep. <span class="blank-mark" id="bm-22">( 22 )</span>, once awake, they begin to move around, causing them to lose the body fat that they have stored. Since there are not enough food sources during the winter, many bats end up dying.</p>' +
+      '<p>Scientists and activists are taking various measures to protect the bat population. For example, they enter caves in winter to count and monitor the bats. Special habitats, such as artificial caves, have also been created to give bats safe places to rest. Also, experts are studying what various bats need to <span class="blank-mark" id="bm-23">( 23 )</span>. They attach small tracking devices to monitor their activities and understand how these bats maintain energy during the winter months.</p>',
+    ja: '<strong>【大問2 B：Bats（コウモリ）】</strong><br>' +
+      'コウモリは自然環境と人々の生活の両方において重要な役割を果たしている。ハエや蛾など、植物に害を与える多くの昆虫を食べるのだ。1匹のコウモリが一晩に数千匹もの昆虫を食べることができるため、農家は作物に使用する化学薬品の量を減らすことができる。さらに、コウモリは【(21) 植物の種子をさまざまな場所へ運ぶ】ことで、多くの植物の成長を助けている。これにより、新しい植物が親株から離れた場所で育ち始めることができる。残念なことに、コウモリの個体数は世界中で減少している。このまま減り続ければ、環境と食料生産にとって深刻な問題が生じるかもしれない。<br>' +
+      '北米の一部地域では、多くのコウモリが「白鼻症候群」と呼ばれる病気で死んでいる。この名前は、冬眠中のコウモリの顔や翼につく白い跡に由来する。この病気はコウモリが冬を過ごす洞窟やトンネル内で広がる。病気にかかるとコウモリは冬眠から目を覚ましてしまう。【(22) その結果】、一度目が覚めると動き回り始め、蓄えていた体脂肪を消費してしまう。冬の間は十分な食料源がないため、多くのコウモリが最終的に死んでしまうのである。<br>' +
+      '科学者や活動家たちは、コウモリの個体数を守るためにさまざまな対策を講じている。例えば、冬に洞窟に入ってコウモリの数を数え、監視している。また、コウモリに安全な休息場所を提供するために、人工の洞窟などの特別な生息地も作られている。さらに専門家たちは、さまざまなコウモリが【(23) 寒い冬を生き延びる】ために何が必要なのかを研究している。彼らは小型の追跡装置を取り付けて活動を監視し、冬の間にコウモリがどのようにエネルギーを維持しているかを理解しようとしている。'
+  },
+  p3a: {
+    secLabel: "大問3 A（長文の内容一致選択）",
+    isEmail: true,
+    html: '<div class="email-header-box">' +
+      '<div><strong>From:</strong> Katy Lewis &lt;klewis@moonwave.com&gt;</div>' +
+      '<div><strong>To:</strong> George Henderson &lt;ghenderson@earthlinker.com&gt;</div>' +
+      '<div><strong>Date:</strong> February 8</div>' +
+      '<div><strong>Subject:</strong> Question about some furniture</div>' +
+      '</div>' +
+      '<div class="email-body">' +
+      '<p>Dear George Henderson,</p>' +
+      '<p>My name is Katy Lewis, and I run a craft shop in the neighboring city. We are going to renovate our shop and want to give away some of the furniture. Currently, we have some tables and shelves. We\'ll no longer need them as the shop\'s layout is being changed. The furniture is all in good condition, and I thought a secondhand shop like yours might be able to accept it.</p>' +
+      '<p>We have five pieces in total. They are made of wood and are not too big, just the right size for a regular-sized shop. They have some scratches, but not large scratches that require repair. Even though each one isn\'t very large, all five together are still too heavy to carry without a truck. Could you come to pick them up? Would there be a cost for doing that?</p>' +
+      '<p>In case you are unable to accept the items, I will need to check whether other shops might want them. I don\'t want to throw the items away if someone can still use them. Contacting other shops and waiting for their replies may take some time, so I would appreciate it if you could let me know soon. Since the renovation crew will start working in two weeks, please let me know what you think about this by this Friday.</p>' +
+      '<p>Sincerely,<br>Katy Lewis<br>Moonwave Craft Shop</p>' +
+      '</div>',
+    ja: '<strong>【大問3 A：Eメール（家具についてのお問い合わせ）】</strong><br>' +
+      '差出人：ケイティ・ルイス / 宛先：ジョージ・ヘンダーソン / 日付：2月8日 / 件名：家具についての質問<br>' +
+      'ジョージ・ヘンダーソン様<br>' +
+      '私の名前はケイティ・ルイスと申し、隣の市でクラフトショップを経営しています。当店を改装する予定があり、家具のいくつかを譲りたいと考えています。現在、テーブルと棚がいくつかあります。お店のレイアウトが変わるため、それらはもう必要なくなります。家具はすべて良い状態なので、あなたのような中古品店であれば引き取っていただけるのではないかと思いました。<br>' +
+      '全部で5点あります。木製で大きすぎず、普通サイズのお店にちょうど良い大きさです。いくつか傷はありますが、修理が必要なほどの大きな傷ではありません。一つ一つはそれほど大きくありませんが、5点すべてを合わせるとトラックなしでは運べないほど重くなります。取りに来ていただくことは可能でしょうか。その場合、費用はかかりますか。<br>' +
+      'もしお引き取りいただけない場合は、他の店が欲しがらないか確認する必要があります。まだ使えるのであれば捨てたくないのです。他の店に連絡して返事を待つには少し時間がかかるかもしれませんので、早めにお知らせいただけると助かります。改装業者が2週間後に作業を始めるため、今週の金曜日までにお返事をいただけますでしょうか。<br>' +
+      '敬具 ケイティ・ルイス（ムーンウェーブ・クラフトショップ）'
+  },
+  p3b: {
+    secLabel: "大問3 B（長文の内容一致選択）",
+    isEmail: false,
+    html: '<div class="passage-title">Shopping Carts</div>' +
+      '<p>The shopping cart was invented by Sylvan Goldman in the 1930s. He noticed that shoppers had difficulty continuing shopping because their baskets became too heavy to carry, and he looked for a solution. His first shopping cart was made of a simple chair that could be folded. It had two baskets and wheels. With this shopping cart, people did not have to carry heavy baskets anymore. They could push the cart instead. Soon after, he introduced the carts at his store and hoped to change the way people shopped.</p>' +
+      '<p>Before the invention, people carried baskets around with their arms while shopping. Therefore, it was difficult to shop for many items at once, and they often stopped shopping once the basket was too heavy to carry. As supermarkets grew larger and more people began driving cars, people started buying more items in a single shopping trip. Shopping carts could be helpful to both shoppers, who could shop easily and conveniently, and supermarket owners, who could increase their sales.</p>' +
+      '<p>However, at first, shoppers did not like using shopping carts. Some women thought shopping carts looked like baby strollers, which were used for carrying babies, and some men thought using the carts without holding baskets themselves would make them look less manly. Goldman had to find a clever way to change their minds. He hired people who walked around his store pushing the shopping carts and demonstrating how useful the carts were. When customers saw others using the carts comfortably, they started using them too. Soon, shopping carts became popular and widely accepted, and other stores wanted to buy them for their own customers.</p>' +
+      '<p>Shopping carts have been improved over time. In the middle of the twentieth century, a new cart was designed so that many carts could be stored in a smaller area. Later, a safety belt for children\'s seats was also added as people looked for safer ways to shop with young children. Nowadays, millions of shopping carts are widely used in stores around the world. The invention of shopping carts made shopping much easier, allowed stores to grow larger, and fundamentally changed the way people buy groceries and other household goods.</p>',
+    ja: '<strong>【大問3 B：Shopping Carts（ショッピングカート）】</strong><br>' +
+      'ショッピングカートは1930年代にシルヴァン・ゴールドマンによって発明された。彼は、買い物客がかごが重くなりすぎて持ち運べないために買い物を続けるのが困難であることに気づき、解決策を探した。彼の最初のショッピングカートは、折りたためるシンプルな椅子でできていた。それには2つのかごと車輪がついていた。このカートにより、人々はもう重いかごを持ち歩く必要がなくなり、代わりにカートを押すことができた。その後まもなく、彼は自分の店でこのカートを導入し、人々の買い物の仕方を変えたいと望んだ。<br>' +
+      'この発明以前、人々は買い物中に腕にかごをかけて持ち歩いていた。そのため、一度にたくさんの商品を買うことは難しく、かごが重すぎて持てなくなると買い物をやめることがよくあった。スーパーマーケットが大型化し、車を運転する人が増えるにつれ、人々は1回の買い物でより多くの商品を購入するようになった。ショッピングカートは、簡単かつ便利に買い物ができる買い物客と、売上を増やすことができるスーパーのオーナーの双方にとって有益となり得るものだった。<br>' +
+      'しかし当初、買い物客はショッピングカートを使うことを好まなかった。一部の女性はカートが赤ちゃんを乗せるベビーカーに似ていると考え、一部の男性は自分自身でかごを持たずにカートを使うと男らしさが欠けて見えると考えた。ゴールドマンは彼らの考えを変える巧みな方法を見つけなければならなかった。彼は人々を雇い、カートを押して店内を歩き回らせ、カートがいかに便利かを実演させた。他の人が快適にカートを使っているのを見た客たちは、自分たちも使い始めた。やがてカートは人気が出て広く受け入れられ、他の店も自店の客のためにカートを買いたがるようになった。<br>' +
+      'ショッピングカートは時代とともに改良されてきた。20世紀半ばには、多くのカートを狭いスペースに収納できる新しいカートが設計された。その後、幼い子どもと一緒に安全に買い物をする方法が求められるにつれ、子ども用座席の安全ベルトも追加された。今日では、世界中で何百万台ものショッピングカートが店舗で広く使われている。カートの発明は買い物をはるかに容易にし、店舗の大型化を可能にし、人々が食料品やその他の日用品を購入する方法を根本的に変えたのである。'
+  }
+};
+
+var QUESTIONS = [
+  {n:1, sec:1, passage:null, stem:"Visitors to the art gallery are told to behave (      ) in accordance with the rules. Anyone who does not follow the rules will be asked to leave.", c:["unfairly","conveniently","cheerfully","strictly"], a:4, exp:"「美術館の来館者は規則に従って( 厳密に・厳格に )振る舞うよう求められている。」1:不公平に、2:便利に、3:陽気に、4:厳格に（strictly）。"},
+  {n:2, sec:1, passage:null, stem:"Sarah learned the (      ) of keeping her workspace organized after she missed an urgent document. Now, she always tidies up her desk at the end of each day.", c:["speed","importance","courage","difference"], a:2, exp:"「緊急の書類を見落とした後、サラは作業スペースを整理整頓しておくことの( 重要性 )を学んだ。」1:速さ、2:重要性（importance）、3:勇気、4:違い。"},
+  {n:3, sec:1, passage:null, stem:"A: Do you think that cats are easier to keep as pets than dogs?\nB: No, I (      ) to prefer dogs. They are friendlier, and they listen to what you say.", c:["reflect","struggle","tend","invest"], a:3, exp:"tend to do で「〜する傾向がある」。「いや、私は犬の方が好きな傾向があるんだ。」1:反映する、2:もがく、4:投資する。"},
+  {n:4, sec:1, passage:null, stem:"The soccer game was (      ) because of heavy rain. It was rescheduled for the following Saturday.", c:["postponed","concealed","rewarded","emphasized"], a:1, exp:"「大雨のためサッカーの試合は( 延期された )。翌週の土曜日に予定が変更された。」1:延期された（postponed）、2:隠された、3:報われた、4:強調された。"},
+  {n:5, sec:1, passage:null, stem:"Police said that the trouble at last night's soccer game was caused by a small (      ) of people. Most fans behaved well and just watched the match.", c:["opportunity","profit","experiment","minority"], a:4, exp:"a small minority of 〜 で「ごく少数の〜」。1:機会、2:利益、3:実験、4:少数派（minority）。"},
+  {n:6, sec:1, passage:null, stem:"A: The student council said they would make a (      ) about what to do with the money from the school festival.\nB: Really? I'd like to hear their ideas.", c:["proposal","sensation","narrative","collection"], a:1, exp:"make a proposal で「提案する」。1:提案（proposal）、2:感覚・大評判、3:物語、4:収集。"},
+  {n:7, sec:1, passage:null, stem:"These days, scientists can (      ) how the weather will be in the near future by using technology like satellites and radar.", c:["squeeze","predict","reject","execute"], a:2, exp:"「最近では、科学者たちは衛星やレーダーのような技術を使って、近い将来の天気がどうなるか( 予測する )ことができる。」1:絞る、2:予測する（predict）、3:拒絶する、4:実行する。"},
+  {n:8, sec:1, passage:null, stem:"Bill used to be (      ) by the problems faced by developing countries. After visiting a few, though, he became more interested in trying to help.", c:["unconcerned","jealous","capable","disabled"], a:1, exp:"「かつてビルは発展途上国が直面する問題に( 無関心 )だった。しかし数か国を訪れた後、手助けしようとより関心を持つようになった。」1:無関心な（unconcerned）、2:嫉妬深い、3:有能な、4:障害のある。"},
+  {n:9, sec:1, passage:null, stem:"The detective was trying to solve a (      ), but he could not find any clues. Then, a witness came forward and told him what she had seen.", c:["theme","treasure","pleasure","murder"], a:4, exp:"「刑事は( 殺人事件 )を解決しようとしていたが、手がかりが見つからなかった。」1:主題、2:宝物、3:喜び、4:殺人（murder）。"},
+  {n:10, sec:1, passage:null, stem:"Some people think that life (      ) on other planets, but others believe that Earth is the only place with living things.", c:["forgives","exists","prays","stares"], a:2, exp:"「他の惑星にも生命が( 存在する )と考える人もいれば、生き物がいるのは地球だけだと信じる人もいる。」1:許す、2:存在する（exists）、3:祈る、4:見つめる。"},
+  {n:11, sec:1, passage:null, stem:"A: Look at all these people waiting for the concert to start! What can we do to (      )?\nB: Let's find a coffee shop where we can sit and chat.", c:["break down","lose sight","kill time","meet needs"], a:3, exp:"kill time で「時間をつぶす」。1:故障する、2:見失う、3:時間をつぶす（kill time）、4:ニーズを満たす。"},
+  {n:12, sec:1, passage:null, stem:"The teacher told her students to (      ) cars when they cross the street. She said that they should be very careful.", c:["watch out for","come up with","go back on","look up to"], a:1, exp:"watch out for 〜 で「〜に気をつける」。1:〜に気をつける（watch out for）、2:〜を思いつく、3:（約束を）破る、4:〜を尊敬する。"},
+  {n:13, sec:1, passage:null, stem:"The new computer program has some problems, but (      ) it is very good. Most people who use it are happy with it.", c:["for this reason","in other words","on the whole","in that case"], a:3, exp:"on the whole で「概して、全体的に見て」。1:この理由で、2:言い換えれば、3:全体的に見て（on the whole）、4:その場合は。"},
+  {n:14, sec:1, passage:null, stem:"Tom was at a concert, but he was standing far away from the stage. He had to (      ) the crowd to get closer to the music.", c:["take his turn at","pull his weight in","make his way through","put his hand on"], a:3, exp:"make one's way through 〜 で「〜をかき分けて進む」。1:順番に〜する、2:自分の責任を果たす、3:〜をかき分けて進む（make his way through）、4:〜に手を置く。"},
+  {n:15, sec:1, passage:null, stem:"A: Have you and Kevin been friends for a long time?\nB: Yes. We've been friends (      ) we were in third grade.", c:["in case","ever since","as though","but for"], a:2, exp:"ever since で「〜して以来ずっと」。「小学3年生のときからずっと友達なんだ。」1:〜の場合に備えて、3:まるで〜のように、4:もし〜がなければ。"},
+  {n:16, sec:1, passage:null, stem:"When children play with toys, it is natural for them to (      ). Parents should teach them to clean up afterward.", c:["take a chance","make a mess","take a break","make a living"], a:2, exp:"make a mess で「散らかす」。1:一か八かやってみる、2:散らかす（make a mess）、3:休憩する、4:生計を立てる。"},
+  {n:17, sec:1, passage:null, stem:"Laura likes to listen to music while studying, but Bob does not. He feels it (      ) his concentration.", c:["interferes with","bursts into","accounts for","graduates from"], a:1, exp:"interfere with 〜 で「〜の邪魔をする、妨げる」。「集中力の邪魔になると感じている。」2:突然〜し始める、3:〜を占める・説明する、4:〜を卒業する。"},
+
+  {n:18, sec:2, passage:"p2a", stem:"( 18 )", c:["check the current weather","carry extra equipment","take photos of the mountain","arrange accommodation in town"], a:1, exp:"直後に \"This can prepare them for sudden changes on the mountain, ensuring their safety.\"（山の急な変化に備え、安全を確保できる）とあるため、1「現在の天気を確認する」が正解。"},
+  {n:19, sec:2, passage:"p2a", stem:"( 19 )", c:["Instead","By doing so","In contrast","Otherwise"], a:2, exp:"前文「観光客は登山中に写真や動画を投稿できるようになった」を受け、その結果として「リアルタイムで体験を共有できる」と続くため、2「そうすることで（By doing so）」が正解。"},
+  {n:20, sec:2, passage:"p2a", stem:"( 20 )", c:["always share pictures with tourists","recently built new public schools","already use the Internet freely","still lack reliable Internet access"], a:4, exp:"後続文で「資源は地元住民向けの通信サービスを改善するためにもっと使われるべきだという批判があった」とあるため、4「依然として信頼できるインターネット接続が不足している」が正解。"},
+  {n:21, sec:2, passage:"p2b", stem:"( 21 )", c:["keeping their flowers and leaves clean","living under the leaves of large plants","eating the unnecessary leaves of plants","carrying their seeds to different places"], a:4, exp:"直後に \"This allows new plants to start growing far from the parent plant.\"（新しい植物が親株から離れた場所で育ち始めることができる）とあるため、4「種子をさまざまな場所へ運ぶ」が正解。"},
+  {n:22, sec:2, passage:"p2b", stem:"( 22 )", c:["For this purpose","As a result","Likewise","On the other hand"], a:2, exp:"「病気がコウモリを冬眠から目覚めさせる」という原因を受け、「その結果、動き回って体脂肪を消費してしまう」と続くため、2「その結果（As a result）」が正解。"},
+  {n:23, sec:2, passage:"p2b", stem:"( 23 )", c:["travel to warmer countries","survive the cold winter","give birth in the caves","sleep in large groups"], a:2, exp:"直後に \"understand how these bats maintain energy during the winter months\"（冬の間にコウモリがどのようにエネルギーを維持するか理解する）とあるため、2「寒い冬を生き延びる」が正解。"},
+
+  {n:24, sec:3, passage:"p3a", stem:"Why does Katy Lewis write this email to George Henderson?", c:["Because she is searching for furniture that suits her new layout.","Because she is planning to sell her shop to someone in the city.","Because she wants to offer some used items for his shop.","Because she hopes to sell handmade items at his secondhand shop."], a:3, exp:"第1段落 \"want to give away some of the furniture... I thought a secondhand shop like yours might be able to accept it.\" より、3「彼の店に中古の品（家具）を提供したいから」が正解。"},
+  {n:25, sec:3, passage:"p3a", stem:"Katy wishes somebody from George's shop would visit her because", c:["she cannot transport all five items without the shop's help.","she cannot sell the items without having them checked beforehand.","the shop cannot receive her payment through an online system.","the shop cannot accept items delivered by mail or in person."], a:1, exp:"第2段落 \"all five together are still too heavy to carry without a truck. Could you come to pick them up?\" より、1「店の助けなしでは5点すべてを運べないから」が正解。"},
+  {n:26, sec:3, passage:"p3a", stem:"Katy wants a reply by Friday because", c:["she should close the shop permanently on that day as planned.","she may need time to ask other shops if they are interested.","the renovation team may want to use the furniture.","the renovation work will begin sometime this week."], a:2, exp:"第3段落 \"Contacting other shops and waiting for their replies may take some time, so I would appreciate it if you could let me know soon.\" より、2「他の店に興味があるか尋ねる時間が必要になるかもしれないから」が正解。"},
+  {n:27, sec:3, passage:"p3b", stem:"The first shopping cart designed by Sylvan Goldman was", c:["a rolling chair with one fixed basket that people could not fold.","a folding chair with wheels and two baskets used for easy shopping.","a chair with two handles that came off easily and four wheels.","a chair with one large basket under the seat and no wheels."], a:2, exp:"第1段落 \"His first shopping cart was made of a simple chair that could be folded. It had two baskets and wheels.\" より、2「車輪と2つのかごがついた、折りたたみ椅子」が正解。"},
+  {n:28, sec:3, passage:"p3b", stem:"Why did people start buying more items in a single shopping trip?", c:["The size of the supermarkets and the number of shoppers with cars increased.","Supermarkets began to provide shopping baskets that shoppers could take home.","Store owners offered various discounts for those people who bought large amounts.","People's lifestyles became busier, and they could not find time for shopping."], a:1, exp:"第2段落 \"As supermarkets grew larger and more people began driving cars, people started buying more items in a single shopping trip.\" より、1「スーパーの規模と車を持つ買い物客の数が増えたから」が正解。"},
+  {n:29, sec:3, passage:"p3b", stem:"Goldman convinced shoppers to use shopping carts by", c:["offering them special discounts for using the carts.","changing their design to make the carts more appealing.","showing men using the carts in the store in advertisements.","hiring people to demonstrate using the carts in the store."], a:4, exp:"第3段落 \"He hired people who walked around his store pushing the shopping carts and demonstrating how useful the carts were.\" より、4「店内でカートの使い方を実演する人々を雇った」が正解。"},
+  {n:30, sec:3, passage:"p3b", stem:"In the middle of the twentieth century,", c:["shoppers had to pay an extra cost for using shopping carts inside supermarkets.","supermarkets prohibited young children from sitting in shopping carts.","shoppers could put more items in shopping carts because a new cart was designed.","supermarkets could save space for shopping carts thanks to the new cart design."], a:4, exp:"第4段落 \"In the middle of the twentieth century, a new cart was designed so that many carts could be stored in a smaller area.\" より、4「新しいカートの設計のおかげで、スーパーはカートの置き場所を節約できるようになった」が正解。"},
+  {n:31, sec:3, passage:"p3b", stem:"Which of the following statements is true?", c:["Shopping carts were thought to be beneficial for both shoppers and supermarket owners.","Shopping carts were invented so that people could buy large items like furniture.","Goldman's initial shopping cart design had a child seat with a safety belt.","Many women preferred to use their baby strollers as shopping carts."], a:1, exp:"第2段落 \"Shopping carts could be helpful to both shoppers... and supermarket owners\" より、1「ショッピングカートは買い物客とスーパーのオーナーの双方にとって有益であると考えられていた」が正解。"}
+];
+
+var curIdx = 0;
+var ans = new Array(31).fill(null);
+var flags = new Array(31).fill(false);
+var totalSec = 2700;
+var elapsedSec = 0;
+var unlimited = false;
+var timerId = null;
+var curPassageKey = null;
+
+var activeTool = null;
+var isDrawing = false;
+var canvasStore = {};
+var drawerOpen = false;
+
+function onTimeSelectChange() {
+  var sel = document.getElementById("timeSelect").value;
+  document.getElementById("customTimeBox").style.display = (sel === "custom") ? "inline-flex" : "none";
+}
+
+function formatTime(s) {
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return (m < 10 ? "0" + m : m) + ":" + (r < 10 ? "0" + r : r);
+}
+
+function startTimer() {
+  var box = document.getElementById("timerBox");
+  var num = document.getElementById("timerNum");
+  timerId = setInterval(function() {
+    if (unlimited) {
+      elapsedSec++;
+      num.textContent = formatTime(elapsedSec);
+    } else {
+      totalSec--;
+      if (totalSec <= 300) box.classList.add("urgent");
+      num.textContent = formatTime(Math.max(0, totalSec));
+      if (totalSec <= 0) {
+        clearInterval(timerId);
+        alert("試験時間が終了しました。採点画面へ移動します。");
+        finishExam();
+      }
+    }
+  }, 1000);
+}
+
+function toggleDrawer() {
+  drawerOpen = !drawerOpen;
+  var sb = document.getElementById("answerSidebar");
+  sb.classList.toggle("closed", !drawerOpen);
+  document.getElementById("drawerArrow").textContent = drawerOpen ? "▶" : "◀";
+  if (curPassageKey) setTimeout(resizeCanvasPreserve, 200);
+}
+
+function openWideModal() {
+  if (!curPassageKey) return;
+  var p = PASSAGES[curPassageKey];
+  var body = document.getElementById("wideModalBody");
+  body.classList.toggle("email-style", !!p.isEmail);
+  body.innerHTML = p.html;
+  document.getElementById("wideOverlay").style.display = "flex";
+}
+
+function closeWideModal() {
+  document.getElementById("wideOverlay").style.display = "none";
+}
+
+function buildSidebar() {
+  var list = document.getElementById("sidebarList");
+  list.innerHTML = "";
+  var groups = [
+    {label: "1", start: 0, end: 17},
+    {label: "2", start: 17, end: 23},
+    {label: "3", start: 23, end: 31}
+  ];
+  groups.forEach(function(g) {
+    var block = document.createElement("div");
+    block.className = "part-block";
+    block.innerHTML = "<div class='part-badge'><span>" + g.label + "</span></div>";
+    var rowsWrap = document.createElement("div");
+    rowsWrap.className = "part-rows";
+
+    for (var idx = g.start; idx < g.end; idx++) {
+      (function(i) {
+        var q = QUESTIONS[i];
+        var row = document.createElement("div");
+        row.className = "ans-row";
+        row.id = "ans-row-" + i;
+
+        var qno = document.createElement("div");
+        qno.className = "ans-qno";
+        qno.textContent = "(" + q.n + ")";
+        qno.onclick = function() { renderQuestion(i); };
+
+        var flagCell = document.createElement("div");
+        flagCell.className = "ans-flag-cell";
+        flagCell.id = "sflag-" + i;
+        flagCell.title = "あとで見直す切替";
+        flagCell.onclick = function(e) {
+          e.stopPropagation();
+          flags[i] = !flags[i];
+          updateSidebar();
+          if (i === curIdx) updateFlagButton();
+        };
+
+        var nums = document.createElement("div");
+        nums.className = "ans-nums";
+        for (var k = 1; k <= 4; k++) {
+          (function(choiceNum) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "mini-num";
+            b.id = "mnum-" + i + "-" + choiceNum;
+            b.textContent = choiceNum;
+            b.onclick = function(e) {
+              e.stopPropagation();
+              ans[i] = choiceNum;
+              renderQuestion(i);
+            };
+            nums.appendChild(b);
+          })(k);
+        }
+
+        row.appendChild(qno);
+        row.appendChild(flagCell);
+        row.appendChild(nums);
+        rowsWrap.appendChild(row);
+      })(idx);
+    }
+    block.appendChild(rowsWrap);
+    list.appendChild(block);
+  });
+}
+
+function updateSidebar() {
+  QUESTIONS.forEach(function(q, idx) {
+    var row = document.getElementById("ans-row-" + idx);
+    if (row) row.classList.toggle("current", idx === curIdx);
+    var fc = document.getElementById("sflag-" + idx);
+    if (fc) {
+      fc.classList.toggle("checked", flags[idx]);
+      fc.textContent = flags[idx] ? "✓" : "";
+    }
+    for (var k = 1; k <= 4; k++) {
+      var mn = document.getElementById("mnum-" + idx + "-" + k);
+      if (mn) mn.classList.toggle("picked", ans[idx] === k);
+    }
+  });
+  var curRow = document.getElementById("ans-row-" + curIdx);
+  if (curRow && drawerOpen) curRow.scrollIntoView({ block: "nearest" });
+}
+
+function updateFlagButton() {
+  var fb = document.getElementById("flagBtn");
+  var fc = document.getElementById("flagCheckbox");
+  fb.classList.toggle("flagged", flags[curIdx]);
+  fc.textContent = flags[curIdx] ? "✓" : "";
+}
+
+function setTool(tool) {
+  activeTool = (activeTool === tool) ? null : tool;
+  document.getElementById("btnRedPen").classList.toggle("active-red", activeTool === "red");
+  document.getElementById("btnMarker").classList.toggle("active-marker", activeTool === "marker");
+  document.getElementById("btnEraser").classList.toggle("active-eraser", activeTool === "eraser");
+  var canvas = document.getElementById("drawCanvas");
+  canvas.classList.toggle("drawing-mode", !!activeTool);
+}
+
+function setupCanvasForPassage(pKey) {
+  var sc = document.getElementById("passageScroll");
+  var inner = document.getElementById("passageInner");
+  var canvas = document.getElementById("drawCanvas");
+  canvas.width = sc.clientWidth;
+  canvas.height = Math.max(sc.clientHeight, inner.scrollHeight + 36);
+  var ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (canvasStore[pKey]) {
+    var img = new Image();
+    img.onload = function() { ctx.drawImage(img, 0, 0); };
+    img.src = canvasStore[pKey];
+  }
+}
+
+function resizeCanvasPreserve() {
+  if (!curPassageKey) return;
+  var canvas = document.getElementById("drawCanvas");
+  canvasStore[curPassageKey] = canvas.toDataURL();
+  setupCanvasForPassage(curPassageKey);
+}
+
+(function initCanvasEvents() {
+  var canvas = document.getElementById("drawCanvas");
+  var ctx = canvas.getContext("2d");
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+  function startDraw(e) {
+    if (!activeTool) return;
+    e.preventDefault();
+    isDrawing = true;
+    var p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function moveDraw(e) {
+    if (!isDrawing || !activeTool) return;
+    e.preventDefault();
+    var p = getPos(e);
+    if (activeTool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 20;
+      ctx.lineCap = "round";
+    } else if (activeTool === "marker") {
+      /* 薄く透き通る蛍光イエロー（重ねても文字が見えるよう multiply と併用） */
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(255, 240, 0, 0.28)";
+      ctx.lineWidth = 16;
+      ctx.lineCap = "butt";
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.92)";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+    }
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    if (curPassageKey) canvasStore[curPassageKey] = canvas.toDataURL();
+  }
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", endDraw);
+  window.addEventListener("resize", resizeCanvasPreserve);
+})();
+
+function renderQuestion(idx) {
+  if (idx < 0 || idx >= QUESTIONS.length) return;
+  curIdx = idx;
+  var q = QUESTIONS[idx];
+
+  document.getElementById("secTag").textContent = q.passage ? PASSAGES[q.passage].secLabel : "大問1（短文の語句空所補充）";
+
+  var splitBody = document.getElementById("splitBody");
+  if (q.passage) {
+    splitBody.classList.add("has-passage");
+    var p = PASSAGES[q.passage];
+    var sc = document.getElementById("passageScroll");
+    sc.classList.toggle("email-style", !!p.isEmail);
+
+    if (curPassageKey !== q.passage) {
+      if (curPassageKey) canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+      document.getElementById("passageInner").innerHTML = p.html;
+      sc.scrollTop = 0;
+      curPassageKey = q.passage;
+      setTimeout(function() { setupCanvasForPassage(q.passage); }, 0);
+    } else {
+      setTimeout(resizeCanvasPreserve, 0);
+    }
+    document.querySelectorAll(".blank-mark").forEach(function(el) { el.classList.remove("current-blank"); });
+    var activeBm = document.getElementById("bm-" + q.n);
+    if (activeBm) {
+      activeBm.classList.add("current-blank");
+      activeBm.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  } else {
+    if (curPassageKey) canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+    splitBody.classList.remove("has-passage");
+    curPassageKey = null;
+  }
+
+  document.getElementById("qStemLine").innerHTML =
+    "<span class='q-num-inline'>(" + q.n + ")</span>" + (q.sec === 2 ? "" : q.stem);
+
+  updateFlagButton();
+
+  var list = document.getElementById("choicesList");
+  list.innerHTML = "";
+  q.c.forEach(function(txt, ci) {
+    var num = ci + 1;
+    var row = document.createElement("div");
+    row.className = "choice-row" + (ans[idx] === num ? " selected" : "");
+    row.innerHTML = "<span class='choice-num-box'>" + num + "</span><span class='choice-text'>" + txt + "</span>";
+    row.onclick = function() {
+      ans[idx] = num;
+      document.querySelectorAll(".choice-row").forEach(function(r, k) {
+        r.classList.toggle("selected", k + 1 === num);
+      });
+      updateSidebar();
+    };
+    list.appendChild(row);
+  });
+
+  document.getElementById("btnPrevTop").disabled = (idx === 0);
+  document.getElementById("btnNextBottom").disabled = (idx === 30);
+  updateSidebar();
+  document.getElementById("questionCol").scrollTop = 0;
+}
+
+function toggleFlag() {
+  flags[curIdx] = !flags[curIdx];
+  updateFlagButton();
+  updateSidebar();
+}
+
+function goPrev() {
+  if (curIdx > 0) renderQuestion(curIdx - 1);
+}
+
+function goNext() {
+  if (curIdx < 30) renderQuestion(curIdx + 1);
+}
+
+function openConfirmStep1() {
+  var unanswered = ans.filter(function(v) { return v === null; }).length;
+  var warn = unanswered > 0 ? "<p style='color:#b91c1c;font-weight:bold;margin-bottom:8px;'>※未解答の問題が " + unanswered + " 問あります。</p>" : "";
+  document.getElementById("confirmDialogBody").innerHTML =
+    warn +
+    "<p>筆記試験（リーディングテスト）はすべて解答済みですか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "まだ，未解答の問題や見直したい問題が残っている場合は，「いいえ」を押して試験に戻ってください。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='openConfirmStep2()'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+  document.getElementById("confirmDialog").style.display = "flex";
+}
+
+function openConfirmStep2() {
+  document.getElementById("confirmDialogBody").innerHTML =
+    "<p>本当に筆記試験（リーディングテスト）を終了しますか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='closeConfirmDialog(); finishExam();'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+}
+
+function closeConfirmDialog() {
+  document.getElementById("confirmDialog").style.display = "none";
+}
+
+function printResults() {
+  window.print();
+}
+
+function finishExam() {
+  clearInterval(timerId);
+  var totalOk = 0, s1 = 0, s2 = 0, s3 = 0;
+  QUESTIONS.forEach(function(q, i) {
+    if (ans[i] === q.a) {
+      totalOk++;
+      if (q.sec === 1) s1++;
+      else if (q.sec === 2) s2++;
+      else s3++;
+    }
+  });
+
+  var pAll = Math.round(totalOk / 31 * 100);
+  var p1 = Math.round(s1 / 17 * 100);
+  var p2 = Math.round(s2 / 6 * 100);
+  var p3 = Math.round(s3 / 8 * 100);
+
+  document.getElementById("resSum").textContent =
+    "総合得点: " + totalOk + " / 31 問正解（正答率 " + pAll + "%）";
+
+  document.getElementById("resBreak").innerHTML =
+    "<div class='res-card'><strong>大問1（短文空所）</strong><span class='res-rate'>" + s1 + " / 17 問（" + p1 + "%）</span></div>" +
+    "<div class='res-card'><strong>大問2（長文空所）</strong><span class='res-rate'>" + s2 + " / 6 問（" + p2 + "%）</span></div>" +
+    "<div class='res-card'><strong>大問3（内容一致）</strong><span class='res-rate'>" + s3 + " / 8 問（" + p3 + "%）</span></div>";
+
+  document.getElementById("passageTransBox").innerHTML =
+    PASSAGES.p2a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p2b.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3b.ja;
+
+  renderReview("all");
+  document.getElementById("resultScreen").style.display = "flex";
+}
+
+function renderReview(mode) {
+  var list = document.getElementById("resList");
+  list.innerHTML = "";
+  var shown = 0;
+  QUESTIONS.forEach(function(q, i) {
+    var u = ans[i];
+    var ok = u === q.a;
+    if (mode === "wrong" && ok) return;
+    if (mode === "flagged" && !flags[i]) return;
+    shown++;
+    var d = document.createElement("div");
+    d.className = "rev " + (ok ? "ok" : "ng");
+    var flagTag = flags[i] ? " <span style='color:#0284c7;'>[✓ あとで見直す]</span>" : "";
+    d.innerHTML =
+      "<strong>(" + q.n + ") 大問" + q.sec + ": " + (ok ? "○ 正解" : "× 不正解") + flagTag + "</strong><br>" +
+      "<div style='margin:4px 0;color:#334155;'>" + q.stem.replace(/\n/g, "<br>") + "</div>" +
+      "あなたの解答: <strong>" + (u ? u + ". " + q.c[u - 1] : "未解答") + "</strong> / " +
+      "正解: <strong style='color:#15803d;'>" + q.a + ". " + q.c[q.a - 1] + "</strong>" +
+      "<div class='exp-box'><strong>解説:</strong> " + q.exp + "</div>";
+    list.appendChild(d);
+  });
+  if (shown === 0) {
+    list.innerHTML = "<p style='text-align:center;color:#64748b;padding:20px;'>該当する問題はありません。</p>";
+  }
+}
+
+function startExam() {
+  var sel = document.getElementById("timeSelect").value;
+  var mins = 45;
+  if (sel === "custom") {
+    var raw = parseInt(document.getElementById("customMinutes").value, 10);
+    if (isNaN(raw) || raw < 1 || raw > 180) {
+      alert("1〜180分の間で入力してください。");
+      return;
+    }
+    mins = raw;
+  } else {
+    mins = parseInt(sel, 10);
+  }
+
+  if (mins === 0) {
+    unlimited = true;
+    document.getElementById("timerLabel").textContent = "経過時間";
+    document.getElementById("timerNum").textContent = "00:00";
+  } else {
+    unlimited = false;
+    totalSec = mins * 60;
+    document.getElementById("timerLabel").textContent = "筆記試験 残り時間";
+    document.getElementById("timerNum").textContent = formatTime(totalSec);
+  }
+  document.getElementById("startScreen").style.display = "none";
+  buildSidebar();
+  renderQuestion(0);
+  startTimer();
+}
+</script>
+</body>
+</html>
